@@ -6,7 +6,7 @@ npm-debug.log*
 .env
 .env.*
 !.env.example
-src/generated/prisma
+generated
 *.tsbuildinfo
 .DS_Store
 README.md
