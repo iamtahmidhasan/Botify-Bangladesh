@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Pencil, Pin, Plus, Search, Trash2 } from "lucide-react";
+import { Pencil, Pin, Plus, Trash2 } from "lucide-react";
 import {
   deletePostAction,
   togglePostStatusAction,
@@ -47,22 +47,31 @@ const CATEGORY_LABEL: Record<PostCategory, string> = {
 export function PostsTable({ initialPosts }: { initialPosts: PostListItem[] }) {
   const router = useRouter();
   const [posts, setPosts] = useState(initialPosts);
-  const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<PostStatus | "ALL">("ALL");
   const [busyId, setBusyId] = useState<string | null>(null);
 
+  const counts = useMemo(() => {
+    return {
+      ALL: posts.length,
+      PUBLISHED: posts.filter((p) => p.status === "PUBLISHED").length,
+      DRAFT: posts.filter((p) => p.status === "DRAFT").length,
+      ARCHIVED: posts.filter((p) => p.status === "ARCHIVED").length,
+    };
+  }, [posts]);
+
+  const STATUS_TABS: { value: PostStatus | "ALL"; label: string }[] = [
+    { value: "ALL", label: "All" },
+    { value: "PUBLISHED", label: "Published" },
+    { value: "DRAFT", label: "Draft" },
+    { value: "ARCHIVED", label: "Archived" },
+  ];
+
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
     return posts.filter((p) => {
       if (statusFilter !== "ALL" && p.status !== statusFilter) return false;
-      if (!q) return true;
-      return (
-        p.title.toLowerCase().includes(q) ||
-        (p.titleBn ?? "").toLowerCase().includes(q) ||
-        p.slug.toLowerCase().includes(q)
-      );
+      return true;
     });
-  }, [posts, query, statusFilter]);
+  }, [posts, statusFilter]);
 
   const handleToggleStatus = async (post: PostListItem) => {
     const nextStatus: PostStatus = post.status === "PUBLISHED" ? "DRAFT" : "PUBLISHED";
@@ -98,31 +107,41 @@ export function PostsTable({ initialPosts }: { initialPosts: PostListItem[] }) {
 
   return (
     <div className="space-y-4">
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative w-60 max-w-full">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-400" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search posts..."
-              className="w-full rounded-lg border border-zinc-200 bg-white py-1.5 pr-3 pl-8 text-[13px] text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-zinc-400"
-            />
-          </div>
-
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as PostStatus | "ALL")}
-            aria-label="Filter by status"
-            className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-[13px] text-zinc-600 outline-none focus:border-zinc-400"
-          >
-            <option value="ALL">All</option>
-            <option value="PUBLISHED">Published</option>
-            <option value="DRAFT">Draft</option>
-            <option value="ARCHIVED">Archived</option>
-          </select>
+      {/* Status Tabs + New Post */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 pb-2">
+        <div
+          role="tablist"
+          aria-label="Filter posts by status"
+          className="flex flex-wrap items-center gap-1"
+        >
+          {STATUS_TABS.map((tab) => {
+            const isActive = statusFilter === tab.value;
+            return (
+              <button
+                key={tab.value}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setStatusFilter(tab.value)}
+                className={cn(
+                  "inline-flex cursor-pointer items-center gap-2 px-3 py-1.5 text-[13px] transition-colors",
+                  isActive
+                    ? "rounded-t-lg border-b-2 border-zinc-900 bg-zinc-100/70 font-semibold text-zinc-950"
+                    : "rounded-lg border-b-2 border-transparent text-zinc-500 hover:bg-zinc-50 hover:text-zinc-900"
+                )}
+              >
+                <span>{tab.label}</span>
+                <span
+                  className={cn(
+                    "text-[11px] tabular-nums",
+                    isActive ? "text-zinc-700" : "text-zinc-400"
+                  )}
+                >
+                  {counts[tab.value]}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         <Link
