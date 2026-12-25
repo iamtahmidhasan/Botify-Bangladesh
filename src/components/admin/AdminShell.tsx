@@ -28,7 +28,7 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/posts", label: "Posts", icon: FileText },
-  { href: "/admin/campuses", label: "Campuses", icon: Building2, badge: "Soon", disabled: true },
+  { href: "/admin/campuses", label: "Campuses", icon: Building2 },
   { href: "/admin/members", label: "Members", icon: Users, badge: "Soon", disabled: true },
 ];
 
