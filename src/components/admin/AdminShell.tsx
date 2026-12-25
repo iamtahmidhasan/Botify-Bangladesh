@@ -1,0 +1,225 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
+import {
+  Building2,
+  ExternalLink,
+  FileText,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Users,
+  X,
+} from "lucide-react";
+import { signOut } from "@/lib/auth-client";
+import type { AdminUser } from "@/lib/admin-auth";
+import { cn } from "cn";
+
+interface NavItem {
+  href: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  badge?: string;
+  disabled?: boolean;
+}
+
+const NAV_ITEMS: NavItem[] = [
+  { href: "/admin", label: "Overview", icon: LayoutDashboard },
+  { href: "/admin/posts", label: "Posts", icon: FileText },
+  { href: "/admin/campuses", label: "Campuses", icon: Building2, badge: "Soon", disabled: true },
+  { href: "/admin/members", label: "Members", icon: Users, badge: "Soon", disabled: true },
+];
+
+const ROLE_LABELS: Record<AdminUser["role"], string> = {
+  HQ_ADMIN: "HQ Admin",
+  CAMPUS_COORDINATOR: "Coordinator",
+  ASSISTANT_COORDINATOR: "Assistant",
+  MEMBER: "Member",
+};
+
+function SidebarContent({
+  user,
+  pathname,
+  onNavigate,
+  onSignOut,
+  signingOut,
+}: {
+  user: AdminUser;
+  pathname: string;
+  onNavigate?: () => void;
+  onSignOut: () => void;
+  signingOut: boolean;
+}) {
+  return (
+    <div className="flex h-full flex-col py-5 pr-4 pl-2">
+      {/* Brand */}
+      <div className="px-2.5 pb-5">
+        <p className="text-sm font-semibold tracking-tight text-zinc-900">
+          Botify Bangladesh
+        </p>
+        <p className="mt-0.5 text-[11px] text-zinc-400">Admin Console</p>
+      </div>
+
+      {/* Minimal Navigation */}
+      <nav className="flex-1 space-y-1" aria-label="Admin navigation">
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const isActive =
+            item.href === "/admin"
+              ? pathname === "/admin"
+              : pathname.startsWith(item.href);
+
+          if (item.disabled) {
+            return (
+              <div
+                key={item.href}
+                className="flex cursor-not-allowed items-center gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-[13px] text-zinc-300"
+              >
+                <Icon className="size-3.5 shrink-0" strokeWidth={1.75} />
+                <span className="truncate">{item.label}</span>
+                {item.badge && (
+                  <span className="ml-auto text-[10px] text-zinc-300">{item.badge}</span>
+                )}
+              </div>
+            );
+          }
+
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={onNavigate}
+              className={cn(
+                "flex items-center gap-2.5 px-3 py-2 text-[13px] transition-colors",
+                isActive
+                  ? "rounded-r-lg border-l-[3px] border-zinc-900 bg-zinc-100/70 font-semibold text-zinc-950"
+                  : "rounded-lg border-l-[3px] border-transparent text-zinc-500 hover:bg-zinc-50 hover:text-zinc-900"
+              )}
+            >
+              <Icon className="size-3.5 shrink-0" strokeWidth={1.75} />
+              <span className="truncate">{item.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+
+      {/* Minimal Footer */}
+      <div className="space-y-1 pt-4">
+        <Link
+          href="/"
+          className="flex items-center gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-[13px] text-zinc-500 transition-colors hover:bg-zinc-50 hover:text-zinc-900"
+        >
+          <ExternalLink className="size-3.5 shrink-0" strokeWidth={1.75} />
+          <span>Public Site</span>
+        </Link>
+
+        <button
+          type="button"
+          onClick={onSignOut}
+          disabled={signingOut}
+          className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-left text-[13px] text-zinc-500 transition-colors hover:bg-zinc-50 hover:text-zinc-900 disabled:opacity-50"
+        >
+          <LogOut className="size-3.5 shrink-0" strokeWidth={1.75} />
+          <span>{signingOut ? "Signing out..." : "Sign out"}</span>
+        </button>
+
+        <div className="px-2.5 pt-3">
+          <p className="truncate text-xs font-medium text-zinc-700">{user.name}</p>
+          <p className="truncate text-[11px] text-zinc-400">
+            {ROLE_LABELS[user.role]}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function AdminShell({
+  user,
+  children,
+}: {
+  user: AdminUser;
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await signOut();
+      router.push("/login");
+    } finally {
+      setSigningOut(false);
+    }
+  };
+
+  return (
+    <div className="min-h-dvh bg-white text-zinc-900">
+      {/* Centered max-width container */}
+      <div className="mx-auto flex min-h-dvh w-full max-w-6xl px-4 sm:px-6">
+        {/* Desktop Sidebar (no right border) */}
+        <aside className="hidden w-52 shrink-0 lg:block">
+          <div className="sticky top-0 h-dvh">
+            <SidebarContent
+              user={user}
+              pathname={pathname}
+              onSignOut={handleSignOut}
+              signingOut={signingOut}
+            />
+          </div>
+        </aside>
+
+        {/* Mobile Drawer */}
+        {mobileOpen && (
+          <div className="fixed inset-0 z-50 flex lg:hidden">
+            <div
+              className="fixed inset-0 bg-zinc-950/20 backdrop-blur-[1px]"
+              onClick={() => setMobileOpen(false)}
+            />
+            <aside className="relative z-10 w-60 max-w-[80vw] bg-white px-2 shadow-lg">
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                aria-label="Close sidebar"
+                className="absolute top-4 right-3 rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900"
+              >
+                <X className="size-4" />
+              </button>
+              <SidebarContent
+                user={user}
+                pathname={pathname}
+                onNavigate={() => setMobileOpen(false)}
+                onSignOut={handleSignOut}
+                signingOut={signingOut}
+              />
+            </aside>
+          </div>
+        )}
+
+        {/* Main Content */}
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* Mobile Top Bar */}
+          <header className="sticky top-0 z-30 flex h-12 items-center justify-between border-b border-zinc-100 bg-white/95 backdrop-blur-xs lg:hidden">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open sidebar"
+              className="inline-flex cursor-pointer items-center justify-center rounded-lg p-1.5 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900"
+            >
+              <Menu className="size-5" />
+            </button>
+            <span className="text-xs font-semibold text-zinc-900">Botify Admin</span>
+            <span className="w-8" aria-hidden="true" />
+          </header>
+
+          <main className="w-full flex-1 py-6 lg:py-8 lg:pl-8">{children}</main>
+        </div>
+      </div>
+    </div>
+  );
+}

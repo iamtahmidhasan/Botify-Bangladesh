@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
+import { AdminShell } from "@/components/admin/AdminShell";
+import { requireAdminPage } from "@/lib/admin-auth";
 
 export const metadata: Metadata = {
   title: "Admin — Botify Bangladesh",
 };
 
-export default function AdminLayout({
+export const dynamic = "force-dynamic";
+
+export default async function AdminLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return (
-    <div className="min-h-screen flex flex-col bg-[var(--canvas)]">
-      {children}
-    </div>
-  );
+  const user = await requireAdminPage();
+
+  return <AdminShell user={user}>{children}</AdminShell>;
 }
