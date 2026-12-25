@@ -33,6 +33,11 @@ enum PostStatus {
   ARCHIVED
 }
 
+enum RepRole {
+  COORDINATOR
+  ASSISTANT
+}
+
 model User {
   id            String    @id
   name          String
@@ -118,4 +123,41 @@ model Post {
   @@index([status, category])
   @@index([publishedAt])
   @@map("post")
+}
+
+model Campus {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  nameBn      String
+  nameEn      String
+  district    String?
+  isActive    Boolean  @default(true)
+  monthlyGoal Int      @default(15)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  representatives CampusRepresentative[]
+
+  @@index([isActive, sortOrder])
+  @@map("campus")
+}
+
+model CampusRepresentative {
+  id        String   @id @default(cuid())
+  campusId  String
+  campus    Campus   @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  role      RepRole  @default(COORDINATOR)
+  name      String
+  nameBn    String?
+  phone     String?
+  email     String?
+  isActing  Boolean  @default(true)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([campusId, role])
+  @@index([email])
+  @@map("campus_representative")
 }
