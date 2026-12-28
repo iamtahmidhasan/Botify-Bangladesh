@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import prisma from "@/lib/prisma";
 import { getAdminUser, hasAdminAccess } from "@/lib/admin-auth";
-import { generateNextMemberCode } from "@/lib/member-utils";
+import { generateNextMemberCode, normalizePhone } from "@/lib/member-utils";
 import type { MemberStatus } from "../../../../../generated/prisma/enums";
 
 async function assertAdmin() {
@@ -219,5 +219,191 @@ export async function deleteMemberAction(
   } catch (err) {
     console.error("deleteMemberAction error:", err);
     return { ok: false, error: "Failed to delete member." };
+  }
+}
+
+export interface CreateMemberAdminInput {
+  fullName: string;
+  email: string;
+  phone: string;
+  campusId: string;
+  rawInstitute?: string;
+  department?: string;
+  semester?: string;
+  status: MemberStatus;
+  notes?: string;
+}
+
+export async function createMemberAction(
+  input: CreateMemberAdminInput
+): Promise<{ ok: true; memberCode: string } | { ok: false; error: string }> {
+  try {
+    const actor = await assertAdmin();
+    const fullName = input.fullName.trim();
+    const email = input.email.trim().toLowerCase();
+    const phone = normalizePhone(input.phone);
+
+    if (!fullName || !email || phone.length < 10) {
+      return {
+        ok: false,
+        error: "Full name, valid email, and 11-digit phone number are required.",
+      };
+    }
+
+    const isOther = !input.campusId || input.campusId === "OTHER";
+    let resolvedCampusId: string | null = null;
+    let campusCode: string | null = null;
+
+    if (!isOther) {
+      const campus = await prisma.campus.findUnique({
+        where: { id: input.campusId },
+        select: { id: true, code: true },
+      });
+      if (campus) {
+        resolvedCampusId = campus.id;
+        campusCode = campus.code;
+      }
+    } else if (!input.rawInstitute?.trim()) {
+      return { ok: false, error: "Institute name is required for Other Polytechnic." };
+    }
+
+    const existingDuplicate = await prisma.member.findFirst({
+      where: { OR: [{ email }, { phone }] },
+      select: { id: true },
+    });
+
+    const memberCode = await generateNextMemberCode(campusCode);
+    const now = new Date();
+
+    const member = await prisma.member.create({
+      data: {
+        memberCode,
+        fullName,
+        email,
+        phone,
+        department: input.department?.trim() || null,
+        semester: input.semester?.trim() || null,
+        campusId: resolvedCampusId,
+        rawInstitute: isOther ? input.rawInstitute?.trim() || null : null,
+        status: input.status,
+        isDuplicate: Boolean(existingDuplicate),
+        notes: input.notes?.trim() || null,
+        contactedAt:
+          input.status === "CONTACTED" || input.status === "ADDED_TO_GROUP" ? now : null,
+        addedToGroupAt: input.status === "ADDED_TO_GROUP" ? now : null,
+      },
+    });
+
+    await prisma.activityLog.create({
+      data: {
+        actorId: actor.id,
+        action: "MEMBER_CREATED",
+        entityType: "Member",
+        entityId: member.id,
+        metadata: { memberCode, status: input.status },
+      },
+    });
+
+    revalidatePath("/admin");
+    revalidatePath("/admin/members");
+    return { ok: true, memberCode };
+  } catch (err) {
+    console.error("createMemberAction error:", err);
+    return { ok: false, error: "Failed to add member." };
+  }
+}
+
+export async function updateMemberAction(
+  id: string,
+  input: CreateMemberAdminInput
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  try {
+    const actor = await assertAdmin();
+    const existing = await prisma.member.findUnique({ where: { id } });
+    if (!existing) {
+      return { ok: false, error: "Member not found." };
+    }
+
+    const fullName = input.fullName.trim();
+    const email = input.email.trim().toLowerCase();
+    const phone = normalizePhone(input.phone);
+
+    if (!fullName || !email || phone.length < 10) {
+      return {
+        ok: false,
+        error: "Full name, valid email, and 11-digit phone number are required.",
+      };
+    }
+
+    const isOther = !input.campusId || input.campusId === "OTHER";
+    let resolvedCampusId: string | null = null;
+    let campusCode: string | null = null;
+
+    if (!isOther) {
+      const campus = await prisma.campus.findUnique({
+        where: { id: input.campusId },
+        select: { id: true, code: true },
+      });
+      if (campus) {
+        resolvedCampusId = campus.id;
+        campusCode = campus.code;
+      }
+    } else if (!input.rawInstitute?.trim()) {
+      return { ok: false, error: "Institute name is required for Other Polytechnic." };
+    }
+
+    const campusChanged = existing.campusId !== resolvedCampusId;
+    const nextCode = campusChanged
+      ? await generateNextMemberCode(campusCode)
+      : existing.memberCode;
+
+    const now = new Date();
+
+    await prisma.member.update({
+      where: { id },
+      data: {
+        memberCode: nextCode,
+        fullName,
+        email,
+        phone,
+        department: input.department?.trim() || null,
+        semester: input.semester?.trim() || null,
+        campusId: resolvedCampusId,
+        rawInstitute: isOther ? input.rawInstitute?.trim() || null : null,
+        status: input.status,
+        notes: input.notes?.trim() || null,
+        ...(input.status === "CONTACTED" && !existing.contactedAt
+          ? { contactedAt: now }
+          : {}),
+        ...(input.status === "ADDED_TO_GROUP"
+          ? {
+              contactedAt: existing.contactedAt ?? now,
+              addedToGroupAt: existing.addedToGroupAt ?? now,
+            }
+          : {}),
+      },
+    });
+
+    await prisma.activityLog.create({
+      data: {
+        actorId: actor.id,
+        action: "MEMBER_UPDATED",
+        entityType: "Member",
+        entityId: id,
+        metadata: {
+          memberCode: nextCode,
+          fromStatus: existing.status,
+          toStatus: input.status,
+        },
+      },
+    });
+
+    revalidatePath("/admin");
+    revalidatePath("/admin/members");
+    revalidatePath(`/admin/members/${id}/edit`);
+    return { ok: true };
+  } catch (err) {
+    console.error("updateMemberAction error:", err);
+    return { ok: false, error: "Failed to update member." };
   }
 }

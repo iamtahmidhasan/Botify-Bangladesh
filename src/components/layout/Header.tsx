@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { buttonVariants } from "@/components/ui/button";
@@ -24,9 +25,6 @@ const MOBILE_NAV_ITEMS = [
   { num: "07", href: "#store", label: "Hardware & Kits" },
   { num: "08", href: "#assets", label: "Brand Assets" },
 ];
-
-const JOIN_URL =
-  "https://docs.google.com/forms/d/e/1FAIpQLSfFKi2c4OO0fWoiE0U9MyNN45uCwfNSC16cKgr11rBYXQZuTw/viewform";
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -101,18 +99,16 @@ export function Header() {
           </nav>
 
           <div className="ml-auto flex items-center gap-3 min-[1020px]:ml-0">
-            <a
+            <Link
               className={cn(
                 buttonVariants({ variant: "default", size: "sm" }),
                 "whitespace-nowrap max-[560px]:px-4 max-[560px]:py-2.5"
               )}
-              href={JOIN_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/register"
             >
               <span className="hidden min-[561px]:inline">Join Botify</span>
               <span className="inline min-[561px]:hidden">Join</span>
-            </a>
+            </Link>
 
             <button
               ref={menuBtnRef}
@@ -209,18 +205,16 @@ export function Header() {
           ))}
         </nav>
 
-        <a
+        <Link
           className={cn(
             buttonVariants({ variant: "default", size: "lg" }),
             "mt-5 min-h-[56px] w-full text-base"
           )}
-          href={JOIN_URL}
-          target="_blank"
-          rel="noopener noreferrer"
+          href="/register"
           onClick={() => setMenuOpen(false)}
         >
           Join Botify Bangladesh
-        </a>
+        </Link>
 
         <div className="mt-auto pt-[30px]">
           <p className="font-display mb-2 flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.14em] text-[var(--muted-ink)] uppercase">

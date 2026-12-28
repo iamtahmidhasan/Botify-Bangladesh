@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { ArrowRightLeft, ExternalLink, Trash2 } from "lucide-react";
+import { ArrowRightLeft, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -13,7 +14,6 @@ import {
 import {
   deleteMemberAction,
   transferMembersAction,
-  updateMemberStatusAction,
 } from "@/app/(admin)/admin/members/actions";
 import type { MemberStatus } from "../../../generated/prisma/enums";
 import { cn } from "cn";
@@ -41,6 +41,20 @@ export interface CampusOption {
 }
 
 type TabFilter = "ALL" | "PENDING" | "CONTACTED" | "ADDED_TO_GROUP" | "OTHER";
+
+const STATUS_DOT: Record<MemberStatus, string> = {
+  PENDING: "bg-amber-400",
+  CONTACTED: "bg-sky-500",
+  ADDED_TO_GROUP: "bg-emerald-500",
+  ARCHIVED: "bg-zinc-300",
+};
+
+const STATUS_LABEL: Record<MemberStatus, string> = {
+  PENDING: "Pending",
+  CONTACTED: "Contacted",
+  ADDED_TO_GROUP: "Added to Group",
+  ARCHIVED: "Archived",
+};
 
 function buildWhatsAppLink(phone: string): string {
   const clean = phone.replace(/\D/g, "");
@@ -112,21 +126,6 @@ export function MembersTable({
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
-  };
-
-  const handleStatusChange = async (member: MemberListItem, nextStatus: MemberStatus) => {
-    setBusyId(member.id);
-    try {
-      const res = await updateMemberStatusAction(member.id, nextStatus);
-      if (res.ok) {
-        setMembers((prev) =>
-          prev.map((m) => (m.id === member.id ? { ...m, status: nextStatus } : m))
-        );
-        router.refresh();
-      }
-    } finally {
-      setBusyId(null);
-    }
   };
 
   const handleTransfer = async () => {
@@ -202,8 +201,8 @@ export function MembersTable({
           })}
         </div>
 
-        {isHqAdmin && (
-          <div className="shrink-0">
+        <div className="flex shrink-0 items-center gap-2">
+          {isHqAdmin && (
             <Select
               value={campusFilter}
               onValueChange={(v) => {
@@ -223,8 +222,16 @@ export function MembersTable({
                 ))}
               </SelectContent>
             </Select>
-          </div>
-        )}
+          )}
+
+          <Link
+            href="/admin/members/new"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-zinc-800"
+          >
+            <Plus className="size-3.5" />
+            <span>New Member</span>
+          </Link>
+        </div>
       </div>
 
       {notice && (
@@ -304,17 +311,26 @@ export function MembersTable({
                 )}
               </div>
 
-              {isHqAdmin && (
-                <button
-                  type="button"
-                  disabled={busyId === m.id}
-                  onClick={() => handleDelete(m)}
-                  className="cursor-pointer rounded-lg p-1 text-zinc-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
-                  aria-label={`Delete ${m.fullName}`}
+              <div className="flex items-center gap-1">
+                <Link
+                  href={`/admin/members/${m.id}/edit`}
+                  className="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900"
+                  aria-label={`Edit ${m.fullName}`}
                 >
-                  <Trash2 className="size-3.5" />
-                </button>
-              )}
+                  <Pencil className="size-3.5" />
+                </Link>
+                {isHqAdmin && (
+                  <button
+                    type="button"
+                    disabled={busyId === m.id}
+                    onClick={() => handleDelete(m)}
+                    className="cursor-pointer rounded-lg p-1 text-zinc-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                    aria-label={`Delete ${m.fullName}`}
+                  >
+                    <Trash2 className="size-3.5" />
+                  </button>
+                )}
+              </div>
             </div>
 
             <div>
@@ -346,23 +362,10 @@ export function MembersTable({
                 <ExternalLink className="size-3" />
               </a>
 
-              <Select
-                value={m.status}
-                disabled={busyId === m.id}
-                onValueChange={(v) => {
-                  if (v) handleStatusChange(m, v as MemberStatus);
-                }}
-              >
-                <SelectTrigger className="h-8 min-w-[138px] bg-white text-xs">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="PENDING">Pending</SelectItem>
-                  <SelectItem value="CONTACTED">Contacted</SelectItem>
-                  <SelectItem value="ADDED_TO_GROUP">Added to Group</SelectItem>
-                  <SelectItem value="ARCHIVED">Archived</SelectItem>
-                </SelectContent>
-              </Select>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-xs text-zinc-600">
+                <span className={cn("size-1.5 rounded-full", STATUS_DOT[m.status])} />
+                <span>{STATUS_LABEL[m.status]}</span>
+              </span>
             </div>
           </div>
         ))}
@@ -396,7 +399,7 @@ export function MembersTable({
                 <th className="px-3 py-3 font-medium">Campus</th>
                 <th className="px-3 py-3 font-medium">WhatsApp / Phone</th>
                 <th className="px-3 py-3 font-medium">Status</th>
-                {isHqAdmin && <th className="py-3 pr-4 pl-3 text-right font-medium">Action</th>}
+                <th className="py-3 pr-4 pl-3 text-right font-medium">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100">
@@ -460,44 +463,40 @@ export function MembersTable({
                     </a>
                   </td>
                   <td className="px-3 py-3.5">
-                    <Select
-                      value={m.status}
-                      disabled={busyId === m.id}
-                      onValueChange={(v) => {
-                        if (v) handleStatusChange(m, v as MemberStatus);
-                      }}
-                    >
-                      <SelectTrigger className="h-8 min-w-[138px] bg-white text-xs">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="PENDING">Pending</SelectItem>
-                        <SelectItem value="CONTACTED">Contacted</SelectItem>
-                        <SelectItem value="ADDED_TO_GROUP">Added to Group</SelectItem>
-                        <SelectItem value="ARCHIVED">Archived</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-xs text-zinc-600">
+                      <span className={cn("size-1.5 rounded-full", STATUS_DOT[m.status])} />
+                      <span>{STATUS_LABEL[m.status]}</span>
+                    </span>
                   </td>
-                  {isHqAdmin && (
-                    <td className="py-3.5 pr-4 pl-3 text-right">
-                      <button
-                        type="button"
-                        disabled={busyId === m.id}
-                        onClick={() => handleDelete(m)}
-                        className="cursor-pointer rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
-                        aria-label={`Delete ${m.fullName}`}
+                  <td className="py-3.5 pr-4 pl-3">
+                    <div className="flex items-center justify-end gap-1">
+                      <Link
+                        href={`/admin/members/${m.id}/edit`}
+                        className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-900"
+                        aria-label={`Edit ${m.fullName}`}
                       >
-                        <Trash2 className="size-3.5" />
-                      </button>
-                    </td>
-                  )}
+                        <Pencil className="size-3.5" />
+                      </Link>
+                      {isHqAdmin && (
+                        <button
+                          type="button"
+                          disabled={busyId === m.id}
+                          onClick={() => handleDelete(m)}
+                          className="cursor-pointer rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                          aria-label={`Delete ${m.fullName}`}
+                        >
+                          <Trash2 className="size-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </td>
                 </tr>
               ))}
 
               {filtered.length === 0 && (
                 <tr>
                   <td
-                    colSpan={isHqAdmin ? 7 : 5}
+                    colSpan={isHqAdmin ? 7 : 6}
                     className="px-5 py-10 text-center text-xs text-zinc-400"
                   >
                     No members found.
