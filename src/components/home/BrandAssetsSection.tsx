@@ -1,13 +1,11 @@
-"use client";
-
-import { motion } from "motion/react";
+import * as motion from "motion/react-client";
 import {
   Reveal,
   SegBarAnimate,
-  SPRING_TACTILE,
   StaggerContainer,
   StaggerItem,
 } from "@/components/motion/MotionPrimitives";
+import { SPRING_TACTILE } from "@/components/motion/constants";
 
 const BRAND_ASSETS = [
   {

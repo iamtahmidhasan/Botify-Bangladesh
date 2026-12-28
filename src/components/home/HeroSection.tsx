@@ -1,17 +1,14 @@
-"use client";
-
-import { motion, useScroll, useTransform } from "motion/react";
-import { useRef } from "react";
+import * as motion from "motion/react-client";
 import { buttonVariants } from "@/components/ui/button";
+import { HeroParallaxBg } from "@/components/motion/HeroParallaxBg";
 import {
   AnimatedCounter,
-  EASE_PRECISION,
   Reveal,
   SegBarAnimate,
-  SPRING_TACTILE,
   StaggerContainer,
   StaggerItem,
 } from "@/components/motion/MotionPrimitives";
+import { EASE_PRECISION, SPRING_TACTILE } from "@/components/motion/constants";
 import { cn } from "cn";
 
 const JOIN_URL =
@@ -41,26 +38,9 @@ const READOUTS = [
 ];
 
 export function HeroSection() {
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end start"],
-  });
-  const bgY = useTransform(scrollYProgress, [0, 1], [0, 60]);
-  const bgRotate = useTransform(scrollYProgress, [0, 1], [0, 12]);
-
   return (
-    <div ref={sectionRef} className="relative overflow-hidden pt-[46px] min-[760px]:pt-16">
-      <motion.img
-        src="/images/asset-2.png"
-        alt=""
-        aria-hidden="true"
-        style={{ y: bgY, rotate: bgRotate }}
-        initial={{ opacity: 0, scale: 0.94 }}
-        animate={{ opacity: 0.13, scale: 1 }}
-        transition={{ duration: 0.9, ease: EASE_PRECISION }}
-        className="pointer-events-none absolute top-6 right-[-120px] w-[min(480px,70vw)] select-none"
-      />
+    <div className="relative overflow-hidden pt-[46px] min-[760px]:pt-16">
+      <HeroParallaxBg />
 
       <div className="wrap">
         <div className="relative grid gap-10 min-[960px]:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)] min-[960px]:items-center min-[960px]:gap-[54px]">

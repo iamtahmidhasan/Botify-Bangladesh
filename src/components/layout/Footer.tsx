@@ -1,5 +1,3 @@
-"use client";
-
 import { Reveal } from "@/components/motion/MotionPrimitives";
 
 export function Footer() {

@@ -1,12 +1,7 @@
-"use client";
-
-import { motion } from "motion/react";
+import * as motion from "motion/react-client";
 import { buttonVariants } from "@/components/ui/button";
-import {
-  Reveal,
-  SegBarAnimate,
-  SPRING_TACTILE,
-} from "@/components/motion/MotionPrimitives";
+import { Reveal, SegBarAnimate } from "@/components/motion/MotionPrimitives";
+import { SPRING_TACTILE } from "@/components/motion/constants";
 
 export function StoreEcosystemSection() {
   return (
