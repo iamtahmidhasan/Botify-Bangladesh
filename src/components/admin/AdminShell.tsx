@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
+  ArrowLeft,
   Building2,
   ExternalLink,
   FileText,
@@ -38,6 +39,29 @@ const ROLE_LABELS: Record<AdminUser["role"], string> = {
   ASSISTANT_COORDINATOR: "Assistant",
   MEMBER: "Member",
 };
+
+const ROUTE_HIERARCHY: {
+  pattern: RegExp;
+  backTo: string;
+  label: string;
+}[] = [
+  { pattern: /^\/admin\/posts\/.+/, backTo: "/admin/posts", label: "Back to posts" },
+  { pattern: /^\/admin\/posts$/, backTo: "/admin", label: "Back to admin" },
+  { pattern: /^\/admin\/campuses\/.+/, backTo: "/admin/campuses", label: "Back to campuses" },
+  { pattern: /^\/admin\/campuses$/, backTo: "/admin", label: "Back to admin" },
+  { pattern: /^\/admin\/members\/.+/, backTo: "/admin/members", label: "Back to members" },
+  { pattern: /^\/admin\/members$/, backTo: "/admin", label: "Back to admin" },
+  { pattern: /^\/admin$/, backTo: "/", label: "Back to home" },
+];
+
+function getBackTarget(pathname: string) {
+  return (
+    ROUTE_HIERARCHY.find((entry) => entry.pattern.test(pathname)) ?? {
+      backTo: "/admin",
+      label: "Back to admin",
+    }
+  );
+}
 
 function SidebarContent({
   user,
@@ -147,6 +171,7 @@ export function AdminShell({
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const backTarget = getBackTarget(pathname);
 
   const handleSignOut = async () => {
     setSigningOut(true);
@@ -203,8 +228,16 @@ export function AdminShell({
 
         {/* Main Content */}
         <div className="flex min-w-0 flex-1 flex-col">
-          {/* Mobile Top Bar */}
+          {/* Mobile Top Bar (Hierarchy Back on Left, Hamburger on Right) */}
           <header className="sticky top-0 z-30 flex h-12 items-center justify-between border-b border-zinc-100 bg-white/95 backdrop-blur-xs lg:hidden">
+            <Link
+              href={backTarget.backTo}
+              aria-label={backTarget.label}
+              className="inline-flex items-center justify-center rounded-lg p-1.5 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900"
+            >
+              <ArrowLeft className="size-4" />
+            </Link>
+            <span className="text-xs font-semibold text-zinc-900">Botify Admin</span>
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
@@ -213,13 +246,45 @@ export function AdminShell({
             >
               <Menu className="size-5" />
             </button>
-            <span className="text-xs font-semibold text-zinc-900">Botify Admin</span>
-            <span className="w-8" aria-hidden="true" />
           </header>
 
-          <main className="w-full flex-1 py-6 lg:py-8 lg:pl-8">{children}</main>
+          <main className="w-full flex-1 py-6 pb-20 lg:py-8 lg:pb-8 lg:pl-8">
+            {children}
+          </main>
         </div>
       </div>
+
+      {/* Mobile Bottom Navigation (< lg) */}
+      <nav
+        aria-label="Mobile bottom navigation"
+        className="fixed right-0 bottom-0 left-0 z-40 border-t border-zinc-200/80 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xs lg:hidden"
+      >
+        <div className="mx-auto grid max-w-md grid-cols-4">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const isActive =
+              item.href === "/admin"
+                ? pathname === "/admin"
+                : pathname.startsWith(item.href);
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "flex flex-col items-center justify-center gap-1 border-t-2 py-2.5 text-[11px] transition-colors",
+                  isActive
+                    ? "border-zinc-900 font-semibold text-zinc-950"
+                    : "border-transparent text-zinc-500 hover:text-zinc-900"
+                )}
+              >
+                <Icon className="size-4 shrink-0" strokeWidth={isActive ? 2 : 1.75} />
+                <span className="truncate">{item.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }
