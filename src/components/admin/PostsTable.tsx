@@ -107,12 +107,12 @@ export function PostsTable({ initialPosts }: { initialPosts: PostListItem[] }) {
 
   return (
     <div className="space-y-4">
-      {/* Status Tabs + New Post */}
+      {/* Status Tabs (single-line scrollable) + New Post */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 pb-2">
         <div
           role="tablist"
           aria-label="Filter posts by status"
-          className="flex flex-wrap items-center gap-1"
+          className="flex min-w-0 flex-1 flex-nowrap items-center gap-1 overflow-x-auto whitespace-nowrap"
         >
           {STATUS_TABS.map((tab) => {
             const isActive = statusFilter === tab.value;
@@ -124,7 +124,7 @@ export function PostsTable({ initialPosts }: { initialPosts: PostListItem[] }) {
                 aria-selected={isActive}
                 onClick={() => setStatusFilter(tab.value)}
                 className={cn(
-                  "inline-flex cursor-pointer items-center gap-2 px-3 py-1.5 text-[13px] transition-colors",
+                  "inline-flex shrink-0 cursor-pointer items-center gap-2 px-3 py-1.5 text-[13px] transition-colors",
                   isActive
                     ? "rounded-t-lg border-b-2 border-zinc-900 bg-zinc-100/70 font-semibold text-zinc-950"
                     : "rounded-lg border-b-2 border-transparent text-zinc-500 hover:bg-zinc-50 hover:text-zinc-900"
@@ -153,8 +153,77 @@ export function PostsTable({ initialPosts }: { initialPosts: PostListItem[] }) {
         </Link>
       </div>
 
-      {/* Rounded Table Card */}
-      <div className="overflow-hidden rounded-xl border border-zinc-200/80 bg-white">
+      {/* Mobile Cards (< md) */}
+      <div className="space-y-3 md:hidden">
+        {filtered.map((post) => (
+          <div
+            key={post.id}
+            className="space-y-3 rounded-xl border border-zinc-200/80 bg-white p-4"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  {post.isPinned && (
+                    <Pin className="size-3 shrink-0 text-zinc-400" aria-label="Pinned" />
+                  )}
+                  <Link
+                    href={`/admin/posts/${post.id}/edit`}
+                    className="text-sm font-medium text-zinc-900 hover:underline"
+                  >
+                    {post.title}
+                  </Link>
+                </div>
+                {post.titleBn && (
+                  <p className="bn mt-0.5 text-xs text-zinc-400">{post.titleBn}</p>
+                )}
+              </div>
+
+              <button
+                type="button"
+                disabled={busyId === post.id}
+                onClick={() => handleToggleStatus(post)}
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-xs text-zinc-600 disabled:opacity-50"
+              >
+                <span className={cn("size-1.5 rounded-full", STATUS_DOT[post.status])} />
+                <span>{STATUS_LABEL[post.status]}</span>
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-zinc-100 pt-2.5 text-xs text-zinc-500">
+              <span>
+                {CATEGORY_LABEL[post.category]} · {post.author.name}
+              </span>
+              <div className="flex items-center gap-1">
+                <Link
+                  href={`/admin/posts/${post.id}/edit`}
+                  className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900"
+                  aria-label={`Edit ${post.title}`}
+                >
+                  <Pencil className="size-3.5" />
+                </Link>
+                <button
+                  type="button"
+                  disabled={busyId === post.id}
+                  onClick={() => handleDelete(post)}
+                  className="cursor-pointer rounded-lg p-1.5 text-zinc-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                  aria-label={`Delete ${post.title}`}
+                >
+                  <Trash2 className="size-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+
+        {filtered.length === 0 && (
+          <div className="rounded-xl border border-zinc-200/80 bg-white px-4 py-10 text-center text-xs text-zinc-400">
+            No posts found.
+          </div>
+        )}
+      </div>
+
+      {/* Desktop Table (>= md) */}
+      <div className="hidden overflow-hidden rounded-xl border border-zinc-200/80 bg-white md:block">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
