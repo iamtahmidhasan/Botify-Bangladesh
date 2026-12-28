@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowLeft, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -63,11 +63,11 @@ export function CampusEditor({
     ]
   );
 
-  const addRep = (role: RepRole) => {
+  const addRep = () => {
     setReps((prev) => [
       ...prev,
       {
-        role,
+        role: prev.some((r) => r.role === "COORDINATOR") ? "ASSISTANT" : "COORDINATOR",
         name: "",
         nameBn: "",
         phone: "",
@@ -112,23 +112,15 @@ export function CampusEditor({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <Link
-          href="/admin/campuses"
-          className="inline-flex size-8 items-center justify-center rounded-lg border border-zinc-200 text-zinc-500 transition-colors hover:bg-zinc-50 hover:text-zinc-900"
-          aria-label="Back to campuses"
-        >
-          <ArrowLeft className="size-4" />
-        </Link>
-        <div>
-          <h1 className="text-lg font-semibold tracking-tight text-zinc-900">
-            {mode === "create" ? "New Campus" : `Edit ${campus.code || "Campus"}`}
-          </h1>
-          <p className="text-xs text-zinc-400">
-            Configure campus details and assign Co-ordinator / Assistant representatives.
-          </p>
-        </div>
+    <div className="max-w-2xl space-y-8">
+      {/* Header */}
+      <div>
+        <h1 className="text-lg font-semibold tracking-tight text-zinc-900">
+          {mode === "create" ? "New Campus" : `Edit ${campus.code || "Campus"}`}
+        </h1>
+        <p className="mt-0.5 text-xs text-zinc-500">
+          Campus information and assigned representatives.
+        </p>
       </div>
 
       {error && (
@@ -140,53 +132,41 @@ export function CampusEditor({
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Campus Details Card */}
-        <div className="grid gap-4 rounded-xl border border-zinc-200/80 bg-white p-5 sm:grid-cols-2">
-          <div>
-            <label htmlFor="code" className="block text-xs font-medium text-zinc-600">
-              Campus Code <span className="text-red-500">*</span>
-            </label>
-            <Input
-              id="code"
-              type="text"
-              required
-              value={campus.code}
-              onChange={(e) =>
-                setCampus((p) => ({ ...p, code: e.target.value.toUpperCase() }))
-              }
-              placeholder="e.g. DPI, TPI, FGPI"
-              className="mt-1.5 h-9 bg-white font-mono uppercase"
-            />
-          </div>
+      <form onSubmit={handleSubmit} className="space-y-8">
+        {/* Campus Details */}
+        <section className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-[140px_minmax(0,1fr)]">
+            <div>
+              <label htmlFor="code" className="block text-xs font-medium text-zinc-600">
+                Code <span className="text-red-500">*</span>
+              </label>
+              <Input
+                id="code"
+                type="text"
+                required
+                value={campus.code}
+                onChange={(e) =>
+                  setCampus((p) => ({ ...p, code: e.target.value.toUpperCase() }))
+                }
+                placeholder="DPI"
+                className="mt-1.5 h-9 bg-white font-mono uppercase"
+              />
+            </div>
 
-          <div>
-            <label htmlFor="district" className="block text-xs font-medium text-zinc-600">
-              District (Optional)
-            </label>
-            <Input
-              id="district"
-              type="text"
-              value={campus.district ?? ""}
-              onChange={(e) => setCampus((p) => ({ ...p, district: e.target.value }))}
-              placeholder="e.g. Dhaka"
-              className="mt-1.5 h-9 bg-white"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="nameEn" className="block text-xs font-medium text-zinc-600">
-              Institute Name (English) <span className="text-red-500">*</span>
-            </label>
-            <Input
-              id="nameEn"
-              type="text"
-              required
-              value={campus.nameEn}
-              onChange={(e) => setCampus((p) => ({ ...p, nameEn: e.target.value }))}
-              placeholder="e.g. Dhaka Polytechnic Institute"
-              className="mt-1.5 h-9 bg-white"
-            />
+            <div>
+              <label htmlFor="nameEn" className="block text-xs font-medium text-zinc-600">
+                Institute Name (English) <span className="text-red-500">*</span>
+              </label>
+              <Input
+                id="nameEn"
+                type="text"
+                required
+                value={campus.nameEn}
+                onChange={(e) => setCampus((p) => ({ ...p, nameEn: e.target.value }))}
+                placeholder="Dhaka Polytechnic Institute"
+                className="mt-1.5 h-9 bg-white"
+              />
+            </div>
           </div>
 
           <div>
@@ -199,90 +179,85 @@ export function CampusEditor({
               required
               value={campus.nameBn}
               onChange={(e) => setCampus((p) => ({ ...p, nameBn: e.target.value }))}
-              placeholder="যেমন: ঢাকা সরকারি পলিটেকনিক ইনস্টিটিউট"
+              placeholder="ঢাকা সরকারি পলিটেকনিক ইনস্টিটিউট"
               className="bn mt-1.5 h-9 bg-white"
             />
           </div>
 
-          <div>
-            <label htmlFor="monthlyGoal" className="block text-xs font-medium text-zinc-600">
-              30-Day Target (Members)
-            </label>
-            <Input
-              id="monthlyGoal"
-              type="number"
-              min={1}
-              value={campus.monthlyGoal}
-              onChange={(e) =>
-                setCampus((p) => ({ ...p, monthlyGoal: Number(e.target.value) || 15 }))
-              }
-              className="mt-1.5 h-9 bg-white"
-            />
-          </div>
-
-          <div className="flex items-end pb-2">
-            <label className="flex cursor-pointer items-center gap-2">
-              <input
-                type="checkbox"
-                checked={campus.isActive}
-                onChange={(e) => setCampus((p) => ({ ...p, isActive: e.target.checked }))}
-                className="size-3.5 rounded border-zinc-300 accent-zinc-900"
-              />
-              <span className="text-xs font-medium text-zinc-700">
-                Active (Visible on public network)
-              </span>
-            </label>
-          </div>
-        </div>
-
-        {/* Representatives Card */}
-        <div className="space-y-4 rounded-xl border border-zinc-200/80 bg-white p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <h2 className="text-sm font-semibold text-zinc-900">
-                Campus Representatives
-              </h2>
+              <label htmlFor="district" className="block text-xs font-medium text-zinc-600">
+                District
+              </label>
+              <Input
+                id="district"
+                type="text"
+                value={campus.district ?? ""}
+                onChange={(e) => setCampus((p) => ({ ...p, district: e.target.value }))}
+                placeholder="Dhaka"
+                className="mt-1.5 h-9 bg-white"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="monthlyGoal" className="block text-xs font-medium text-zinc-600">
+                30-Day Target
+              </label>
+              <Input
+                id="monthlyGoal"
+                type="number"
+                min={1}
+                value={campus.monthlyGoal}
+                onChange={(e) =>
+                  setCampus((p) => ({ ...p, monthlyGoal: Number(e.target.value) || 15 }))
+                }
+                className="mt-1.5 h-9 bg-white"
+              />
+            </div>
+          </div>
+
+          <label className="flex cursor-pointer items-center gap-2 pt-1">
+            <input
+              type="checkbox"
+              checked={campus.isActive}
+              onChange={(e) => setCampus((p) => ({ ...p, isActive: e.target.checked }))}
+              className="size-3.5 rounded border-zinc-300 accent-zinc-900"
+            />
+            <span className="text-xs text-zinc-600">Active on public campus network</span>
+          </label>
+        </section>
+
+        {/* Representatives */}
+        <section className="space-y-4 border-t border-zinc-100 pt-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-sm font-medium text-zinc-900">Representatives</h2>
               <p className="text-xs text-zinc-400">
-                Add Campus Co-ordinator and Assistant Co-ordinator details.
+                Co-ordinator and Assistant details for this campus.
               </p>
             </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => addRep("COORDINATOR")}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
-              >
-                <Plus className="size-3.5" />
-                <span>Co-ordinator</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => addRep("ASSISTANT")}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
-              >
-                <Plus className="size-3.5" />
-                <span>Assistant</span>
-              </button>
-            </div>
+
+            <button
+              type="button"
+              onClick={addRep}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
+            >
+              <Plus className="size-3.5" />
+              <span>Add</span>
+            </button>
           </div>
 
-          <div className="space-y-3">
+          <div className="divide-y divide-zinc-100">
             {reps.map((rep, idx) => (
-              <div
-                key={idx}
-                className="grid gap-3 rounded-xl border border-zinc-200/80 bg-zinc-50/40 p-4 sm:grid-cols-2 lg:grid-cols-5"
-              >
-                <div>
-                  <label className="block text-[11px] font-medium text-zinc-500">
-                    Role
-                  </label>
+              <div key={idx} className="space-y-3 py-4 first:pt-1 last:pb-1">
+                <div className="flex items-center justify-between gap-3">
                   <Select
                     value={rep.role}
                     onValueChange={(v) => {
                       if (v) updateRep(idx, { role: v as RepRole });
                     }}
                   >
-                    <SelectTrigger className="mt-1 h-8 w-full bg-white text-xs">
+                    <SelectTrigger className="h-8 w-40 bg-white text-xs">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -290,83 +265,63 @@ export function CampusEditor({
                       <SelectItem value="ASSISTANT">Assistant</SelectItem>
                     </SelectContent>
                   </Select>
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-medium text-zinc-500">
-                    Full Name
-                  </label>
-                  <Input
-                    type="text"
-                    value={rep.name}
-                    onChange={(e) => updateRep(idx, { name: e.target.value })}
-                    placeholder="Name"
-                    className="mt-1 h-8 bg-white text-xs md:text-xs"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-medium text-zinc-500">
-                    Phone (11 digits)
-                  </label>
-                  <Input
-                    type="text"
-                    value={rep.phone ?? ""}
-                    onChange={(e) => updateRep(idx, { phone: e.target.value })}
-                    placeholder="01XXXXXXXXX"
-                    className="mt-1 h-8 bg-white text-xs md:text-xs"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-medium text-zinc-500">
-                    Gmail
-                  </label>
-                  <Input
-                    type="email"
-                    value={rep.email ?? ""}
-                    onChange={(e) => updateRep(idx, { email: e.target.value })}
-                    placeholder="name@gmail.com"
-                    className="mt-1 h-8 bg-white text-xs md:text-xs"
-                  />
-                </div>
-
-                <div className="flex items-end justify-between gap-2 pb-1">
-                  <label className="flex cursor-pointer items-center gap-1.5 text-xs text-zinc-600">
-                    <input
-                      type="checkbox"
-                      checked={rep.isActing}
-                      onChange={(e) => updateRep(idx, { isActing: e.target.checked })}
-                      className="size-3.5 rounded border-zinc-300 accent-zinc-900"
-                    />
-                    <span>Acting</span>
-                  </label>
 
                   <button
                     type="button"
                     onClick={() => removeRep(idx)}
-                    className="cursor-pointer rounded-lg p-1.5 text-zinc-400 hover:bg-red-50 hover:text-red-600"
+                    className="cursor-pointer rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-red-50 hover:text-red-600"
                     aria-label="Remove representative"
                   >
                     <Trash2 className="size-3.5" />
                   </button>
                 </div>
+
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <Input
+                    type="text"
+                    value={rep.name}
+                    onChange={(e) => updateRep(idx, { name: e.target.value })}
+                    placeholder="Full name"
+                    className="h-9 bg-white"
+                  />
+                  <Input
+                    type="text"
+                    value={rep.phone ?? ""}
+                    onChange={(e) => updateRep(idx, { phone: e.target.value })}
+                    placeholder="01XXXXXXXXX"
+                    className="h-9 bg-white"
+                  />
+                  <Input
+                    type="email"
+                    value={rep.email ?? ""}
+                    onChange={(e) => updateRep(idx, { email: e.target.value })}
+                    placeholder="name@gmail.com"
+                    className="h-9 bg-white"
+                  />
+                </div>
               </div>
             ))}
 
             {reps.length === 0 && (
-              <p className="py-4 text-center text-xs text-zinc-400">
-                No representatives assigned yet.
+              <p className="py-6 text-center text-xs text-zinc-400">
+                No representatives added yet.
               </p>
             )}
           </div>
-        </div>
+        </section>
 
-        <div className="flex justify-end">
+        {/* Actions */}
+        <div className="flex items-center justify-end gap-2.5 border-t border-zinc-100 pt-5">
+          <Link
+            href="/admin/campuses"
+            className="rounded-lg px-3.5 py-2 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900"
+          >
+            Cancel
+          </Link>
           <button
             type="submit"
             disabled={saving}
-            className="cursor-pointer rounded-lg bg-zinc-900 px-5 py-2 text-xs font-medium text-white transition-colors hover:bg-zinc-800 disabled:opacity-60"
+            className="cursor-pointer rounded-lg bg-zinc-900 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {saving ? "Saving..." : mode === "create" ? "Create Campus" : "Save Changes"}
           </button>

@@ -1,10 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import {
-  ArrowLeft,
   Bold,
   Code,
   Heading2,
@@ -154,23 +152,14 @@ export function PostEditor({
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       {/* Top Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <Link
-            href="/admin/posts"
-            className="inline-flex size-8 items-center justify-center rounded-lg border border-zinc-200 text-zinc-500 transition-colors hover:bg-zinc-50 hover:text-zinc-900"
-            aria-label="Back to posts"
-          >
-            <ArrowLeft className="size-4" />
-          </Link>
-          <div>
-            <h1 className="text-lg font-semibold tracking-tight text-zinc-900">
-              {mode === "create" ? "New Post" : "Edit Post"}
-            </h1>
-            <p className="text-xs text-zinc-400">
-              Markdown-enabled editor with live side-by-side preview.
-            </p>
-          </div>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-lg font-semibold tracking-tight text-zinc-900">
+            {mode === "create" ? "New Post" : "Edit Post"}
+          </h1>
+          <p className="mt-0.5 text-xs text-zinc-500">
+            Markdown-enabled editor with live side-by-side preview.
+          </p>
         </div>
 
         <button
