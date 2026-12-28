@@ -102,7 +102,6 @@
     border-color: var(--border);
   }
   html {
-    scroll-behavior: smooth;
     scroll-padding-top: 88px;
   }
   body {
@@ -112,7 +111,7 @@
     font-family: var(--font-inter), var(--font-hind-siliguri), system-ui, sans-serif;
     font-size: 16.5px;
     line-height: 1.65;
-    overflow-x: hidden;
+    overflow-x: clip;
     background-image:
       linear-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px),
       linear-gradient(90deg, rgba(15, 23, 42, 0.045) 1px, transparent 1px);

@@ -8,23 +8,17 @@ import { EASE_PRECISION, ScrollProgressBar } from "@/components/motion/MotionPri
 import { cn } from "cn";
 
 const NAV_ITEMS = [
-  { href: "#about", label: "About" },
-  { href: "#pillars", label: "Pillars" },
-  { href: "#programs", label: "Programs" },
-  { href: "#campuses", label: "Campus Network" },
-  { href: "#conduct", label: "Code of Conduct" },
+  { href: "/", label: "Home" },
+  { href: "/members", label: "Members" },
 ];
 
 const MOBILE_NAV_ITEMS = [
-  { num: "01", href: "#about", label: "About" },
-  { num: "02", href: "#pillars", label: "Pillars" },
-  { num: "03", href: "#programs", label: "Programs" },
-  { num: "04", href: "#campuses", label: "Campus Network" },
-  { num: "05", href: "#conduct", label: "Code of Conduct" },
-  { num: "06", href: "#tech-fact", label: "Tech Fact" },
-  { num: "07", href: "#store", label: "Hardware & Kits" },
-  { num: "08", href: "#assets", label: "Brand Assets" },
+  { num: "01", href: "/", label: "Home" },
+  { num: "02", href: "/members", label: "Members" },
 ];
+
+const JOIN_URL =
+  "https://docs.google.com/forms/d/e/1FAIpQLSfFKi2c4OO0fWoiE0U9MyNN45uCwfNSC16cKgr11rBYXQZuTw/viewform";
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -70,9 +64,10 @@ export function Header() {
     <>
       <header className="header-seam sticky top-0 z-50 border-b border-[var(--seam)] bg-[rgba(248,246,240,0.97)] shadow-[0_1px_0_rgba(15,23,42,0.04)] backdrop-blur-xs">
         <div className="wrap flex min-h-[70px] items-center justify-between gap-3.5 py-[7px]">
-          <a
+          <Link
             className="inline-flex flex-none items-center no-underline"
-            href="#top"
+            href="/"
+            onClick={() => window.scrollTo({ top: 0, behavior: "instant" })}
             aria-label="Botify Bangladesh — home"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -81,34 +76,41 @@ export function Header() {
               alt="Botify Bangladesh"
               className="h-[44px] w-auto object-contain max-[400px]:h-[38px] min-[1020px]:h-[48px]"
             />
-          </a>
+          </Link>
 
           <nav
             className="hidden flex-1 items-center justify-center gap-0.5 min-[1020px]:flex"
             aria-label="Primary"
           >
             {NAV_ITEMS.map((item) => (
-              <a
+              <Link
                 key={item.href}
                 href={item.href}
+                onClick={
+                  item.href === "/"
+                    ? () => window.scrollTo({ top: 0, behavior: "instant" })
+                    : undefined
+                }
                 className="chamfer-sm inline-flex min-h-[42px] items-center px-3 py-2.5 text-[14.5px] font-semibold whitespace-nowrap text-[var(--ink)] no-underline transition-colors hover:bg-[#E7EDF6] hover:text-[var(--cobalt)]"
               >
                 {item.label}
-              </a>
+              </Link>
             ))}
           </nav>
 
           <div className="ml-auto flex items-center gap-3 min-[1020px]:ml-0">
-            <Link
+            <a
               className={cn(
                 buttonVariants({ variant: "default", size: "sm" }),
                 "whitespace-nowrap max-[560px]:px-4 max-[560px]:py-2.5"
               )}
-              href="/register"
+              href={JOIN_URL}
+              target="_blank"
+              rel="noopener noreferrer"
             >
               <span className="hidden min-[561px]:inline">Join Botify</span>
               <span className="inline min-[561px]:hidden">Join</span>
-            </Link>
+            </a>
 
             <button
               ref={menuBtnRef}
@@ -205,16 +207,18 @@ export function Header() {
           ))}
         </nav>
 
-        <Link
+        <a
           className={cn(
             buttonVariants({ variant: "default", size: "lg" }),
             "mt-5 min-h-[56px] w-full text-base"
           )}
-          href="/register"
+          href={JOIN_URL}
+          target="_blank"
+          rel="noopener noreferrer"
           onClick={() => setMenuOpen(false)}
         >
           Join Botify Bangladesh
-        </Link>
+        </a>
 
         <div className="mt-auto pt-[30px]">
           <p className="font-display mb-2 flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.14em] text-[var(--muted-ink)] uppercase">
