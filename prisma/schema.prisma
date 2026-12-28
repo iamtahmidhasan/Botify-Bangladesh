@@ -38,6 +38,13 @@ enum RepRole {
   ASSISTANT
 }
 
+enum MemberStatus {
+  PENDING
+  CONTACTED
+  ADDED_TO_GROUP
+  ARCHIVED
+}
+
 model User {
   id            String    @id
   name          String
@@ -50,6 +57,7 @@ model User {
   sessions      Session[]
   accounts      Account[]
   posts         Post[]
+  activityLogs  ActivityLog[]
 
   @@unique([email])
   @@map("user")
@@ -138,6 +146,7 @@ model Campus {
   updatedAt   DateTime @updatedAt
 
   representatives CampusRepresentative[]
+  members         Member[]
 
   @@index([isActive, sortOrder])
   @@map("campus")
@@ -160,4 +169,45 @@ model CampusRepresentative {
   @@index([campusId, role])
   @@index([email])
   @@map("campus_representative")
+}
+
+model Member {
+  id             String       @id @default(cuid())
+  memberCode     String       @unique
+  fullName       String
+  email          String
+  phone          String
+  department     String?
+  semester       String?
+  rawInstitute   String?
+  campusId       String?
+  campus         Campus?      @relation(fields: [campusId], references: [id], onDelete: SetNull)
+  status         MemberStatus @default(PENDING)
+  isDuplicate    Boolean      @default(false)
+  notes          String?
+  contactedAt    DateTime?
+  addedToGroupAt DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([campusId, status])
+  @@index([email])
+  @@index([phone])
+  @@index([status])
+  @@map("member")
+}
+
+model ActivityLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("activity_log")
 }
