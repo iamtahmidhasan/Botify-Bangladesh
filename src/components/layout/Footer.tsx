@@ -33,8 +33,9 @@ export function Footer() {
             </a>
             <p className="mt-[19px] max-w-[410px] text-[15px] text-[#CBD5E1]">
               <span className="bn">
-                সারাদেশের পলিটেকনিক শিক্ষার্থীদের জন্য ১০০% অরাজনৈতিক ও সম্পূর্ণ ফ্রি রোবটিক্স,
-                ইলেকট্রনিক্স ও প্র্যাকটিক্যাল ইঞ্জিনিয়ারিং কমিউনিটি।
+                সারাদেশের পলিটেকনিক শিক্ষার্থীদের জন্য ১০০% অরাজনৈতিক ও সম্পূর্ণ
+                ফ্রি রোবটিক্স, ইলেকট্রনিক্স ও প্র্যাকটিক্যাল ইঞ্জিনিয়ারিং
+                কমিউনিটি।
               </span>
             </p>
             <p className="font-display mt-[21px] flex items-center gap-3.5 text-[13px] font-semibold tracking-[0.15em] text-[var(--sky)] uppercase">
@@ -141,26 +142,19 @@ export function Footer() {
                   instagram.com/botifybd
                 </a>
               </li>
-              <li>
-                <a
-                  href="https://botifybd.store"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-10 items-center py-1.5 text-[15px] font-semibold text-[#CBD5E1] no-underline hover:text-[var(--sky)]"
-                >
-                  botifybd.store
-                </a>
-              </li>
             </ul>
           </div>
         </div>
 
         <div className="mt-[46px] flex flex-wrap gap-x-[26px] gap-y-2.5 border-t border-[rgba(203,213,225,0.22)] pt-[23px] text-[13.5px] text-[#94A3B8]">
           <span>
-            © {year} Botify Bangladesh · <span className="bn">বটিফাই বাংলাদেশ</span>
+            © {year} Botify Bangladesh ·{" "}
+            <span className="bn">বটিফাই বাংলাদেশ</span>
           </span>
           <span className="bn">রোবটিক্স শিখি, একসাথে গড়ি।</span>
-          <span className="ml-auto">Nationwide Polytechnic Robotics Network</span>
+          <span className="ml-auto">
+            Nationwide Polytechnic Robotics Network
+          </span>
         </div>
       </div>
     </footer>

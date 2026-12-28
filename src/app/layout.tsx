@@ -90,7 +90,7 @@ const organizationJsonLd = {
   sameAs: [
     "https://www.facebook.com/botifybd/",
     "https://www.instagram.com/botifybd/",
-    "https://botifybd.store",
+    "https://botifybd.com",
   ],
 };
 
@@ -107,7 +107,9 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(organizationJsonLd),
+          }}
         />
         <MotionProvider>{children}</MotionProvider>
       </body>
