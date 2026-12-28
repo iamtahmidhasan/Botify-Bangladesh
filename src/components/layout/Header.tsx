@@ -9,12 +9,16 @@ import { cn } from "cn";
 
 const NAV_ITEMS = [
   { href: "/", label: "Home" },
+  { href: "/posts", label: "Posts" },
+  { href: "/campuses", label: "Campuses" },
   { href: "/members", label: "Members" },
 ];
 
 const MOBILE_NAV_ITEMS = [
   { num: "01", href: "/", label: "Home" },
-  { num: "02", href: "/members", label: "Members" },
+  { num: "02", href: "/posts", label: "Posts" },
+  { num: "03", href: "/campuses", label: "Campuses" },
+  { num: "04", href: "/members", label: "Members" },
 ];
 
 const JOIN_URL =
