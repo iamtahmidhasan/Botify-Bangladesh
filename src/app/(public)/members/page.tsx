@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import prisma from "@/lib/prisma";
 import {
   DEFAULT_CAMPUSES,
@@ -10,6 +11,15 @@ import {
   type PublicMemberCard,
 } from "@/components/home/MembersDirectory";
 import { Reveal, SegBarAnimate } from "@/components/motion/MotionPrimitives";
+
+export const metadata: Metadata = {
+  title: "Campus Network & Members Directory",
+  description:
+    "Explore Botify Bangladesh's nationwide polytechnic campus network, campus coordinators, and registered members directory.",
+  alternates: {
+    canonical: "/members",
+  },
+};
 
 export const dynamic = "force-dynamic";
 
